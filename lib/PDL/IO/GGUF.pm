@@ -405,11 +405,61 @@ hashref (or in scalar context for just the ndarray hashref):
 See C<examples/quickstart.pl> in the distribution for a complete runnable
 script.
 
+=head1 FUNCTIONS
+
+=head2 rgguf
+
+=for ref
+
+Read the ndarrays and metadata of a GGUF file.
+
+=for usage
+
+    my $ndarrays          = rgguf($file);
+    my ($ndarrays, $meta) = rgguf($file);
+
+Returns a hashref of ndarrays by name and, in list context, a hashref of the
+file's metadata too. The first PDL dimension is the first dimension stored in
+the file. Each ndarray's header has the keys C<name>, C<format> (C<gguf>), and
+C<meta>: the file's metadata plus C<ggml_type>.
+
+Dies if the file is damaged or holds a type that is not in L</TYPES>, such as
+the block-quantized C<Q4_0>.
+
+=head2 wgguf
+
+=for ref
+
+Write a hashref of ndarrays to a GGUF version 3 file.
+
+=for usage
+
+    wgguf($file, \%ndarrays);
+    wgguf($file, \%ndarrays, \%metadata);
+
+Metadata found in the ndarrays' headers, as left there by L</rgguf>, is written
+too. A value in C<%metadata> takes precedence over a header value. Dies if the
+headers of two ndarrays disagree about a value. Non-negative whole numbers are
+stored as unsigned 32-bit integers, everything else as strings.
+
+=head2 gguf_header
+
+=for ref
+
+Read a GGUF file's metadata and ndarray list, without the data.
+
+=for usage
+
+    my $header = gguf_header($file);
+
+Returns a hashref with the keys C<version>, C<metadata>, C<tensors> (an arrayref
+of hashrefs with C<name>, C<dims>, C<type>, and C<offset>), C<data_offset>, and
+C<file_size>. This works for files with quantized types too.
+
 =head1 TYPES
 
-Supports real numeric ndarray types defined by the GGUF v3 specification
-(C<float>, C<double>, C<sbyte>, C<short>, C<long>, C<longlong>, C<byte>,
-C<ushort>, C<ulong>, C<ulonglong>). Complex PDL types (C<cfloat>, C<cdouble>)
+Reads and writes C<float>, C<double>, C<sbyte>, C<short>, C<long>, and
+C<longlong> ndarrays. GGUF has no unsigned integer types. Complex PDL types (C<cfloat>, C<cdouble>)
 are not supported because GGUF stores real-valued model weights.
 
 =head1 AUTHOR

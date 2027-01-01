@@ -9,3 +9,4 @@ lib/PDL/IO/GGUF.pm
 t/01-roundtrip.t
 t/02-disconfirmation.t
 t/hdr-metadata.t
+t/pdldoc.t
